@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz Caccia – Esercitazione infinita</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--bd:#d9d7cf;--ok:#1f7a3d;--okb:#e1f3e6;--ko:#b3261e;--kob:#fbe4e2;--ac:#3b5b3a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171815;--card:#222320;--tx:#ecebe6;--mut:#9a9890;--bd:#3a3b36;--ok:#6fd08c;--okb:#1d3524;--ko:#f28b82;--kob:#3b1f1d;--ac:#8fb98d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171815;--card:#222320;--tx:#ecebe6;--mut:#9a9890;--bd:#3a3b36;--ok:#6fd08c;--okb:#1d3524;--ko:#f28b82;--kob:#3b1f1d;--ac:#8fb98d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+body{background:radial-gradient(1200px 500px at 50% -10%,color-mix(in srgb,var(--ac) 22%,transparent),transparent),var(--bg);min-height:100vh}
+h1{margin:4px 0 2px;font:800 26px/1.1 Georgia,serif;letter-spacing:-.5px}h1 small{display:block;font:500 13px system-ui;color:var(--mut);margin-top:6px;letter-spacing:0}
+.bar{height:6px;border-radius:6px;background:var(--bd);margin:0 0 16px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#q,.opt{animation:in .3s both}.opt:nth-child(2){animation-delay:.05s}.opt:nth-child(3){animation-delay:.1s}
+.opt i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--bd);display:grid;place-items:center;font:700 13px system-ui;font-style:normal}
+.opt span{flex:1}.opt.ok i{background:var(--ok);color:var(--bg);border-color:var(--ok)}.opt.ko i{background:var(--ko);color:var(--bg);border-color:var(--ko)}
+.stats{display:flex;gap:8px;margin-bottom:14px}
+.stat{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:9px 4px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--mut)}
+.q{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;font:600 19px/1.4 Georgia,serif;margin-bottom:14px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--tx);border:1.5px solid var(--bd);border-radius:14px;padding:13px 14px;margin-bottom:10px;font:inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.05);transition:transform .1s,border-color .15s}.opt:active:not(:disabled){transform:scale(.98)}@media(hover:hover){.opt:hover:not(:disabled){border-color:var(--ac)}}
+.opt.ok{border-color:var(--ok);background:var(--okb)}.opt.ko{border-color:var(--ko);background:var(--kob)}
+.opt:disabled{cursor:default}
+.next{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ac);color:var(--bg);font:inherit;font-weight:700;cursor:pointer;margin-top:4px}
+.foot{display:flex;justify-content:space-between;margin-top:14px;font-size:13px;color:var(--mut)}
+.foot button{background:none;border:0;color:var(--mut);text-decoration:underline;font:inherit;cursor:pointer}
+#home{padding-top:30px;text-align:center}
+.hero .logo{font-size:58px;width:100px;height:100px;margin:0 auto 12px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 35%,var(--bg)));box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.hero h1{font-size:36px;margin:0}.hero p{color:var(--mut);margin:8px 0 24px}
+.panel{display:flex;align-items:center;gap:20px;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px;margin-bottom:18px;box-shadow:0 8px 24px rgba(0,0,0,.08);animation:in .4s both}
+.ring{--p:0;width:100px;height:100px;border-radius:50%;background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--bd) 0);display:grid;place-content:center;position:relative;flex:none}
+.ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--card)}
+.ring b,.ring span{position:relative;display:block}.ring b{font-size:24px}.ring span{font-size:11px;color:var(--mut)}
+.hs{flex:1;display:grid;gap:8px;text-align:left;color:var(--mut);font-size:13px}.hs b{font-size:20px;color:var(--tx);margin-right:8px}
+.cta{display:block;width:100%;padding:17px;margin-bottom:12px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 70%,#000));color:var(--bg);font:700 18px system-ui;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.18);transition:transform .1s}
+.cta:active{transform:scale(.98)}.cta.alt{background:var(--card);color:var(--tx);border:1.5px solid var(--bd);box-shadow:none}.cta:disabled{opacity:.45;cursor:default}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+#bk{background:none;border:0;color:var(--mut);font:600 14px system-ui;cursor:pointer;padding:0 0 8px}
+</style></head><body><main id="home">
+<div class="hero"><div class="logo">🦆</div><h1>Quiz Caccia</h1><p>Esercitazione infinita per l’esame venatorio</p></div>
+<div class="panel"><div class="ring" id="hr"><b id="hP">0%</b><span>corrette</span></div><div class="hs"><div><b id="hS">0</b>risposte date</div><div><b id="hB">0</b>record di serie</div><div><b id="hQ">0</b>domande totali</div></div></div>
+<button class="cta" id="go1">Inizia l’esercitazione</button>
+<button class="cta alt" id="go2">Ripassa i miei errori</button>
+<p class="note">Ordine casuale, all’infinito. Le domande sbagliate ritornano più spesso finché non le azzecchi.</p>
+</main>
+<main id="app" hidden><button id="bk">← Home</button>
+<h1>🦆 Quiz Caccia<small>Esercitazione infinita · patente venatoria</small></h1>
+<div class="bar"><i id="pb"></i></div>
+<div class="stats"><div class="stat"><b id="sT">0</b><span>Risposte</span></div><div class="stat"><b id="sP">0%</b><span>Corrette</span></div><div class="stat"><b id="sS">0</b><span>Serie</span></div><div class="stat"><b id="sB">0</b><span>Record</span></div></div>
+<div class="q" id="q"></div><div id="opts"></div><button class="next" id="nx" hidden>Prossima domanda →</button>
+<div class="foot"><span id="info"></span><button id="rs">Azzera statistiche</button></div>
+</main>
+<script>
+// Formato: domanda|risposta corretta|errata 1|errata 2
+const RAW=`Per quanto tempo è valido il tesserino regionale?|Per una stagione venatoria|Per un anno solare|Per sei anni, come il porto d’armi
+Cosa è necessario per la caccia da appostamento fisso?|L’apposita autorizzazione dell’Ente pubblico individuato dalla legge|Essere residenti nella Provincia dell’appostamento|Essere proprietario del terreno
+Chi non esibisce la licenza se legittimamente richiesto, cosa rischia?|Sanzione, applicata al minimo se la esibisce entro cinque giorni|Nessuna sanzione se dimostra il possesso|Nulla, se altri cacciatori garantiscono
+Entro quanti giorni si esibisce la licenza dimenticata a casa?|Cinque giorni|Tre giorni|Otto giorni
+Durata dell’autorizzazione ad allevare fauna selvatica (art. 13 L.R. 26/2012)?|10 anni|7 anni|1 anno, rinnovata tacitamente
+Dove devono essere situate le aziende agrituristico-venatorie?|Nei territori di scarso rilievo ambientale e faunistico|In pianura|Nei territori a forte richiamo turistico
+Per impiantare un appostamento fisso occorre il consenso di:|Proprietario o conduttore del terreno|Associazione venatoria|Comune
+Le oasi di protezione sono:|Ambiti destinati a rifugio, riproduzione e sosta della fauna selvatica|Ambiti dove si caccia solo con autorizzazione|Ambiti dove la fauna è catturata per scopi amatoriali
+Superficie massima da destinare a protezione della fauna:|30% del territorio agro-silvo-pastorale|10%|20%
+A che distanza da un ambito protetto è consentita la caccia vagante?|Almeno 150 metri|Nessuna distanza|Almeno 100 metri
+Quale ente stabilisce il calendario venatorio?|La Regione|Il Comune|La Provincia
+Chi non intende cacciare per un anno deve pagare la tassa di concessione regionale?|No|Sì, è dovuta per il possesso della licenza|Solo la quota proporzionale
+Nei 12 mesi dopo la prima licenza il cacciatore può:|Cacciare con altro cacciatore con licenza da almeno 3 anni|Cacciare solo da appostamento|Cacciare solo selvaggina stanziale
+Chi distribuisce il tesserino regionale?|Il Comune di residenza|La Prefettura|La Questura
+Età minima per cacciare:|18 anni|16 anni|21 anni
+Durata della licenza di caccia:|Sei anni|Dieci anni|Due anni
+A chi va fatta la denuncia di possesso di un’arma da caccia?|All’Autorità di Polizia competente per territorio|Alla Provincia|Alla Prefettura
+A chi appartiene la fauna selvatica?|Patrimonio indisponibile dello Stato|Patrimonio della Regione|Patrimonio dell’ATC
+Chi rilascia il porto d’armi per uso caccia?|Il Questore|Il Sindaco|La Provincia
+È obbligatoria l’assicurazione RC verso terzi per cacciare?|Sì|No, è facoltativa|Solo per alcune forme di caccia
+Cosa comporta cacciare senza licenza?|Denuncia penale per porto abusivo di arma|Sanzione amministrativa|Nessuna sanzione
+È consentita la caccia nelle oasi di protezione?|No, vietata a chiunque|Sì, ma solo ai cacciatori di selezione|Sì, ma solo ai proprietari
+È consentito cacciare con l’ausilio di fari?|No, in nessun caso|Sì, prima della levata del sole|Sì, per fini amatoriali
+Si possono impiantare appostamenti fissi sui valichi montani?|No, mai|Sì, a 100 metri|Sì, solo nelle Alpi
+In quali ore è consentita la caccia?|Da un’ora prima della levata del sole al tramonto|Dall’alba al tramonto|Dalla levata del sole a un’ora dopo il tramonto
+È consentito cacciare la gru?|Mai, specie particolarmente protetta|Sì, in quanto migratoria|Sì, dal 18 agosto al 31 dicembre
+È consentito cacciare l’aquila?|No, in nessun caso|Sì, se arreca danni agli animali domestici|Sì, se preda selvatici cacciabili
+Sono consentiti i richiami elettroacustici?|No, la legge lo vieta|Sì, per la caccia da appostamento|Sì, se amplificati
+Quando la caccia a rastrello è vietata?|Se praticata da più di tre persone in linea|Se praticata con più di tre cani|Se praticata a più specie contemporaneamente
+Si può cacciare in uno stagno ghiacciato?|No|Sì|Sì, solo se non piove
+Si può cacciare in un terreno allagato da una piena?|No|Sì|Sì, se si conosce il territorio
+È consentito predisporre il fucile con scatto provocato dalla preda?|No|Sì|Sì, restando a max 5 m dal fucile
+Quanto dura la licenza di porto di fucile per uso caccia?|6 anni|3 anni|9 anni
+Il frosone è migratore?|Sì, passa in autunno e in marzo|Sì, passa a fine estate|No, è stanziale
+Il verdone è un insettivoro?|No, è prevalentemente granivoro|Sì|No, si ciba di frutta
+Dove nidifica la cicogna?|Su alberi ed edifici|Nei canneti di palude|Sul terreno
+Dove costruisce il nido la starna?|Sul terreno|Sugli alberi di alto fusto|Sugli arbusti
+La donnola è utile o dannosa?|Utile: controlla topi e arvicole|Dannosa: mangia piccoli uccelli|Dannosa: mangia polli e anatre
+Cos’è un quartiere di svernamento?|Territorio dove le specie migratorie passano l’inverno|Territorio di riproduzione|Tutti i territori sorvolati durante la migrazione
+Cos’è un quartiere di riproduzione?|Territorio dove le specie migratorie si riproducono e allevano la prole|Territorio dove passano l’inverno|Tutti i territori sorvolati
+Cos’è il passo?|Passaggio dai quartieri di riproduzione a quelli di svernamento|Passaggio dallo svernamento alla riproduzione|Passaggio da luoghi ventilati a non ventilati
+Cos’è il ripasso?|Passaggio dai quartieri di svernamento a quelli di riproduzione|Passaggio dalla riproduzione allo svernamento|Passaggio da luoghi ventilati a non ventilati
+Quando una specie è detta migratore totale?|Quando tutti i componenti del gruppo abbandonano il territorio|Quando percorre grandi distanze|Quando solo una parte abbandona il territorio
+L’airone è:|Un trampoliere|Un palmipede|Un rapace
+I cigni sono:|Palmipedi|Mammiferi|Trampolieri
+Le penne remiganti sono quelle della:|Ala|Testa|Coda
+Le penne timoniere sono quelle della:|Coda|Testa|Ala
+La quaglia a che ordine appartiene?|Galliformi|Columbiformi|Anseriformi
+I corvidi a che ordine appartengono?|Passeriformi|Rapaci|Galliformi
+La tortora a che ordine appartiene?|Columbiformi|Anseriformi|Gruiformi
+La volpe a che famiglia appartiene?|Canidi|Cervidi|Ploceidi
+Il camoscio a che famiglia appartiene?|Bovidi|Cervidi|Caradridi
+Quale scienza studia il comportamento degli animali?|Etologia|Zoologia|Biologia
+Che particolarità hanno le corna dei cervidi?|Sono caduche e ramificate|Sono perenni e liscie|Sono perenni
+Che particolarità hanno le corna del muflone?|Perenni, non ramificate e spiralate|Caduche e non ramificate|Perenni e ramificate
+Cosa indica il calibro dei fucili?|Il diametro interno della canna|La circonferenza esterna della canna|La lunghezza della culatta
+A che serve la strozzatura delle canne?|A concentrare la rosata|Ad aumentare la portata|A diminuire la portata
+Con quali pallini il calibro 12 permette maggiore gittata?|N. 2|N. 7|N. 11
+Lunghezza minima della camera di scoppio nei fucili calibro 12:|70 mm|60 mm|76 mm
+Lunghezza della camera di scoppio di un fucile Magnum:|76 mm|70 mm|65 mm
+Quanti colpi può contenere al massimo il caricatore di un semiautomatico a canna liscia (L. 157/92)?|Due|Tre|Cinque
+Come si trasporta un’arma in macchina?|Scarica ed in custodia|Carica ma in sicura|Carica solo nel serbatoio
+Durante una pausa di caccia, come va depositata l’arma?|Scarica, con otturatore ovvero canne aperte|In sicura|Scarica
+Si può puntare un’arma in direzione delle persone?|Mai|Solo se è certamente scarica|Solo se è in sicura
+Durante l’esercizio venatorio si possono usare armi ad aria compressa?|No, è assolutamente vietato|Sì, nei fondi chiusi|Sì, se è consentito portarle
+Quante armi comuni da sparo si possono detenere?|Solo 3, custodite e denunciate|Nessun limite|Solo 5, non custodite
+Fino a quanti kg di polvere da sparo può detenere un cacciatore?|Fino a 5 kg con regolare denuncia|Fino a 10 kg|Fino a 3 kg
+Si possono detenere cartucce in assenza di armi denunciate?|No, nessuna|Sì, fino a 1000|Sì, fino a 1500
+Una canna con 1 stella, rispetto a una con 4 stelle, è:|Più strozzata|Meno strozzata|Di acciaio migliore
+La prova delle armi al Banco Nazionale di Prova è obbligatoria?|Sì, sempre|Sì, solo per le canne rigate|Sì, solo per le ad anima liscia
+Sono legali le armi da caccia prive dei punzoni del B.N.P.?|No|Sì|Sì, purché di marche note
+Che adempimento impone la legge al detentore di cartucce a palla?|Denunciarle all’autorità di P.S.|Custodirle in contenitore metallico|Custodirle sotto chiave
+Cosa si intende per fondo chiuso?|Appezzamento recintato nel quale la caccia è vietata|Un allevamento di selvaggina protetta|Una riserva privata di caccia recintata
+Quanto deve essere alta la recinzione di un fondo chiuso?|1,20 metri|1,50 metri|1,80 metri
+Se vedi un nido cosa fai?|Mi allontano|Lo raccolgo|Lo proteggo
+Se incontri un cucciolo di capriolo cosa fai?|Evito di toccarlo e mi allontano|Lo raccolgo e lo porto al sicuro|Lo accarezzo per tranquillizzarlo
+Il tasso di cosa si ciba principalmente?|Radici, frutta e piccoli animali|Graminacee, semi ed erbe|Esclusivamente frutta e tuberi
+Primo soccorso: in caso di svenimento (lipotimia)?|Lasciare il soggetto disteso e sollevare le gambe|Sollevarlo in piedi e ventilarlo|Metterlo seduto e slacciare il colletto
+Primo soccorso: in caso di epistassi (sangue dal naso)?|Dita premute sulle cartilagini del naso, testa leggermente in avanti|Rovesciare indietro la testa|Tappare il naso con cotone
+Primo soccorso: in caso di ustione è necessario innanzitutto:|Lavare l’ustione con acqua fredda|Applicare cerotti o cotone|Asportare le vesciche dopo averle perforate
+Primo soccorso: in caso di arresto cardiaco:|Massaggio cardiaco esterno, respirazione bocca a bocca e ospedale|Picchiare forte sul torace e attendere|Mettere seduto con la testa indietro
+Primo soccorso: in caso di trauma cranico senza perdita di coscienza:|Accompagno sempre il soggetto in ospedale|Lo lascio riposare e poi andare a casa|Applico ghiaccio e lo accompagno a casa
+Primo soccorso: frattura dell’avambraccio, si immobilizzano:|Il polso e il gomito|Solo il polso|Solo il gomito
+Primo soccorso: sospetta frattura della colonna vertebrale, il trasporto avviene:|Su un piano rigido|Immobilizzando gli arti|Immobilizzando testa e bacino
+Primo soccorso: asfissia da ostruzione delle vie aeree:|Liberare le vie aeree|Dare da bere acqua|Praticare respirazione artificiale e massaggio cardiaco
+Quale ente autorizza l’istituzione di centri privati di riproduzione della fauna selvatica?|La Regione|L’ATC|La Provincia
+Che cos’è il calendario venatorio?|Documento annuale della Regione che stabilisce, tra l’altro, i periodi di caccia per specie|Elenco delle giornate in cui è consentita la caccia|Documento biennale della Provincia
+L’autorizzazione per la costituzione di un appostamento fisso dura:|Almeno 5 anni|Due annate venatorie|Per sempre
+Che cos’è l’I.S.P.R.A.?|Organo scientifico e tecnico di ricerca e consulenza per Stato, Regioni e Province|Organo consultivo fra le associazioni venatorie|Un centro di allevamento selvaggina
+Quota massima del territorio agro-silvo-pastorale per la gestione privata della caccia (art. 9 L.R. 26/2012):|Massimo 10%|Minimo 10%|Massimo 20%
+Nelle zone di ripopolamento e cattura si può predisporre un appostamento temporaneo?|No|Sì, con il consenso del proprietario|Sì, purché non vi sia disturbo
+Periodo di caccia alla volpe (L. 157/92):|Dalla terza domenica di settembre al 31 gennaio|Dal 18 agosto al 10 marzo|Dalla prima domenica di dicembre al 10 marzo
+Periodo di caccia alle allodole (L. 157/92):|Dalla terza domenica di settembre al 31 dicembre|Dal 18 agosto al 10 marzo|Dal 1° novembre al 31 gennaio
+Periodo di caccia al germano reale (L. 157/92):|Dalla terza domenica di settembre al 31 gennaio|Fino alla fine di febbraio|Tutto l’anno
+È consentita la caccia da appostamento al beccaccino?|No, vietata dalla legge|Sì, solo nelle marcite recintate|Sì, solo prima della levata del sole
+È consentito l’uccellagione?|No, non è consentita|Sì, con reti particolari|Solo in alcuni periodi
+Il tesserino regionale è obbligatorio per tutti i cacciatori?|Sì, per tutti|No, solo per le guardie giurate|No, solo per i non residenti
+Cosa fare se si abbatte un uccello inanellato?|Informare l’I.S.P.R.A. o il Comune del territorio|Informare l’Assessorato Caccia|Informare l’Associazione venatoria
+Quanti richiami vivi per specie si possono tenere per l’appostamento fisso?|Fino a dieci per specie e quaranta in totale|Fino a cinque per specie e trenta in totale|Fino a tre per specie e trenta in totale
+Quanti richiami vivi si possono tenere per l’appostamento temporaneo?|Fino a dieci|Fino a cinque|Fino a quindici
+Il rigogolo è migratore?|Sì, passa da aprile ai primi di maggio e a settembre|Sì, passa a marzo e novembre|No, è erratico
+I luì sono uccelli utili all’agricoltura?|Sì, perché sono insettivori|No, sono granivori|Sì, perché nidificano nelle cavità
+Le pavoncelle sono:|Migratori|Erratici|Stanziali
+Ambiente naturale della beccaccia:|Boschi con alberi ad alto fusto, sottobosco e radure|Solo boschi di alta montagna|Solo boschi di pianura
+Ambiente naturale dell’upupa:|Campagne alberate, boschetti con radure, margini di boschi, parchi|Campagne coltivate senza alberi|Zone rocciose di alta collina
+Ambiente naturale della ballerina gialla:|Rive di torrenti, stagni e rive del mare|Colline boscose|Pianure prative e cespugliate
+Ambiente naturale dell’allodola:|Pianure aperte erbose, dune e brughiere|Pianure alberate|Boschi di alto fusto
+Ambiente naturale della rondine:|Luoghi aperti, campagne con edifici, città e villaggi|Medie colline senza edifici|Pianure con boschi folti
+Ambiente naturale del balestruccio:|Campagne coltivate con insediamenti umani|Pianure con boschetti|Montagne con boschi di alto fusto
+Ambiente naturale del corvo imperiale:|Montagne boscose e rocciose|Zone coltivate e prative|Pianure umide e risaie
+Ambiente naturale dello stambecco:|Montagne rocciose alpine|Boschi fitti appenninici|Altopiani con erica
+Ambiente naturale del muflone:|Zone boscate con ampi spazi privi di vegetazione e terreni rocciosi|Pianure|Boschi ad alto fusto con fitto sottobosco
+Ambiente naturale della pernice rossa:|Zone rocciose di bassa altitudine, arbusteti mediterranei|Foreste folte di alta montagna|Boschi radi con sassaie
+Ambiente naturale della coturnice:|In montagna|Nei boschi di pianura|Nei terreni paludosi
+Il cormorano, uccello protetto, frequenta:|Ambiente costiero e lagune|Pianura arida|Ambiente montano
+Differenza venatoria fra camoscio d’Abruzzo e camoscio alpino:|Il primo è particolarmente protetto, il secondo è cacciabile|Entrambi particolarmente protetti|Entrambi cacciabili
+La foca monaca è presente in Italia? È protetta?|Sì, in Sicilia e Sardegna; particolarmente protetta|Solo in Sicilia; non protetta|Sì, lungo Adriatico e Tirreno
+Il gatto selvatico è protetto?|Sì, particolarmente; si ciba soprattutto di roditori|No, è cacciabile|Parzialmente protetto
+Il colombaccio rispetto al colombo selvatico è:|Più grande|Più piccolo|Della stessa grandezza
+È cacciabile la poiana?|No|Sì|Solo sulle barche a remi
+Quale carnivoro ha le dita palmate?|La lontra|La donnola|La faina
+La muta degli uccelli è:|Il cambio delle penne|Uccelli che non cinguettano|Alcune specie di anitre
+La lontra è un animale:|Omeoterma|Eteroterma|Anfibio
+Il mignattaio è:|Un uccello|Un mammifero|Un verme
+Le penne copritrici sono:|Corte e morbide|Lunghe e morbide|Corte e rigide
+Come è l’andamento della rigatura nella canna di una carabina?|Elicoidale|A spirale|Retto
+Tiro utile di un calibro 12 a munizione spezzata:|Dai 35 ai 50 metri circa|Dai 50 ai 90 metri|Dai 20 agli 80 metri
+Cosa occorre per cacciare con una carabina cal. 270 Winchester?|La licenza di caccia|Un tesserino per zone montane|Un’autorizzazione speciale di polizia
+Un fucile calibro 8 ad anima liscia è:|Arma comune da sparo|Arma da caccia|Arma da caccia agli ungulati
+L’aumento della dose di piombo nella cartuccia comporta:|Aumento della pressione dei gas e del rinculo|Difficoltà di combustione|Maggior rumore e danno biologico
+Cosa è la bindella?|La striscia metallica che va dal mirino alla culatta|La fascia che protegge il grilletto|Il meccanismo del percussore
+Come si chiama la parte posteriore della canna?|Culatta|Mirino|Bindella
+Come si chiama la parte anteriore della canna?|Volata|Astina|Calibro
+Dove si misura la strozzatura?|Nella parte terminale della canna (volata)|Nella camera di scoppio|A metà canna
+A cosa serve l’innesco?|Ad accendere la polvere nella cartuccia|A separare polvere e piombo|A sigillare la cartuccia
+A cosa serve l’estrattore?|A tirar fuori le cartucce dalla canna|A rafforzare la chiusura|A proteggere la camera di scoppio
+Cos’è il drilling?|Fucile a due canne lisce ed una rigata|Fucile con una canna liscia e una rigata|Fucile basculante con una sola canna rigata
+Cos’è un fucile combinato o billing?|Fucile a due canne, una liscia e una rigata|Due canne lisce dello stesso calibro|Due canne rigate di calibro diverso
+In che tipo di fucile si trova il serbatoio per le cartucce?|Automatico e semiautomatico|A canne sovrapposte|A cani esterni
+Che tipo di sicura hanno i fucili a cani esterni?|Non hanno sicura, è costituita dai cani|Tipo Hanser|Tipo Granner
+Come si chiama il fucile a due canne lisce giustapposte?|Doppietta|Sovrapposto|Bicanna
+Cosa si intende per rosata?|Il cerchio in cui si colloca il maggior numero di pallini|Il punto massimo dove arrivano i pallini|La strozzatura massima
+Dove è scritto il calibro sulla cartuccia?|Sul fondello|Sulla chiusura|Sul bossolo
+È consentito l’uso dell’arco per cacciare?|Sì|No|Solo per gli ungulati
+Quale arma non è consentita per la caccia?|Fucile di calibro superiore a 12|Fucile a canne sovrapposte|Fucile a cani esterni
+Tipo di munizione per la caccia al cinghiale:|A palla unica|A munizione spezzata|A palla e munizione spezzata
+Quante cartucce a piombo spezzato si detengono con licenza?|Fino a 1000 senza denuncia, da 1001 a 1500 con denuncia|Fino a 500 con denuncia|Fino a 1500 senza denuncia
+Per quali armi è consentito il comodato?|Armi sportive e da caccia|Tutti i tipi di armi|Armi comuni da sparo e da caccia
+Quante armi sportive e antiche si detengono con licenza di caccia?|Fino a 6 sportive e 8 antiche, custodite e denunciate|Fino a 3 sportive e 7 antiche|Fino a 6 sportive e 5 antiche
+In quale caso un’arma è “da guerra”?|Quando è a raffica o in dotazione alle Forze Armate|Quando è di grosso calibro|Quando è molto potente
+Quale arma ha maggiore gittata a parità di canna?|Carabina a canna rigata|Fucile a canna liscia strozzata|Fucile a canna cilindrica
+È consentito al cacciatore il porto del coltello durante l’esercizio venatorio?|Sì|No|Sì, solo in certe circostanze
+Come si chiude un’arma carica?|Dolcemente e voltando le spalle a persone o cose|Di scatto|Come capita
+Quando si pulisce e lubrifica un’arma?|Ogni volta che si usa|Una volta all’anno|Una volta al mese
+Cosa si fa di una cartuccia inesplosa gonfia di umidità?|Si conserva e poi si scarica|Si abbandona sul terreno|Si nasconde in un cespuglio
+Acquistata un’arma da caccia, quale obbligo incombe?|Denuncia immediata all’Autorità di Polizia di residenza|Tenerla ben conservata|Pulirla spesso
+Chi può acquistare un fucile da caccia?|Chi ha porto d’armi o nulla osta del Questore|Chiunque|Solo chi ha 18 anni
+Cosa sono i trampolieri?|Uccelli con zampe, becco e collo lunghi|Mammiferi molto alti|Uccelli rapaci
+Cosa significa selvaggina stanziale?|Quella che vive tutto l’anno in un territorio|Quella allevata in voliera|Quella presente solo d’inverno
+Cosa si intende per selvaggina migratoria?|Quella che compie spostamenti periodici da un territorio a un altro|Quella che vive tutto l’anno nello stesso territorio|Quella allevata in voliera
+Per quale ragione la legge proibisce le sostanze tossiche per ridurre gli animali dannosi?|Sono strumenti non selettivi e inquinanti|Per scopi umanitari|Per motivi scientifici
+Può un contadino usare bocconi avvelenati per salvare le colture?|No, vietato dalla legge|Sì, se necessario|Sì, se autorizzato
+Si può cacciare in un terreno di recente imboschimento?|Mai|Col consenso del Comune|Sempre
+È consentito il taglio di piante arboree ai fini venatori?|No, neppure parziale|Sì, per l’appostamento temporaneo|Sì, di piante a foglia caduca
+Il proprietario può cacciare nei suoi terreni in attualità di coltivazione?|No, è vietato dalla legge|Sì, senza cane|Sì
+Quando è in attualità di coltivazione un campo di cereali?|Dalla semina al raccolto|Dopo la fioritura|Al momento della semina
+Quando è in attualità di coltivazione il vigneto?|Dalla germogliazione alla maturazione dell’uva|Durante la potatura|Durante l’aratura
+Il vivaio è una coltivazione in atto:|Sempre|Mai|Solo in parte
+Cosa sono gli erbicidi?|Sostanze per distruggere le erbe nocive|Sostanze per concimare il grano|Sostanze contro i parassiti delle piante
+Cosa sono gli anticrittogamici?|Sostanze contro malattie delle piante coltivate|Contro epidemie fra animali domestici|Contro epidemie fra la selvaggina
+Cos’è un bosco ceduo?|Formazione forestale tagliata a intervalli regolari|Un bosco con particolari vincoli|Tagliata quando serve legname
+Pianta per eccellenza della foresta mediterranea:|Il leccio|La ginestra|Il carrubo
+Dopo un picnic nel bosco cosa fai della carta straccia?|La raccogli|La lasci sul posto|La nascondi in un cespuglio
+Che cos’è l’ecologia?|La scienza che studia le relazioni fra esseri viventi e ambiente|La scienza del comportamento animale|La scienza delle migrazioni
+Cos’è l’humus?|Terreno derivato dalla trasformazione di sostanze animali e vegetali ad opera di microrganismi|Composto di escrementi animali|Stadio finale dei vegetali decomposti
+Primo soccorso: in caso di colpo di calore si somministrano:|Bevande fresche non alcoliche|Bevande gelate|Bevande fresche alcoliche
+Primo soccorso: in caso di assideramento:|Trasportare in ambiente riscaldato e dare bevande calde non alcoliche|Massaggiare con olio caldo|Dare bevande alcoliche calde
+Primo soccorso: in caso di congelamento non bisogna:|Somministrare bevande alcoliche|Massaggiare la parte|Riscaldare con borse calde
+Primo soccorso: in caso di sospetta ingestione di funghi velenosi:|Sintomi gastrointestinali: malessere, diarrea violenta con sangue|Gonfiore al viso e sete intensa|Aumento della pressione e vomito
+Primo soccorso: nel colpo di sole la cute è:|Sudorante e calda|Pallida e fredda|Asciutta e calda
+Primo soccorso: in caso di puntura d’ape:|Togliere il pungiglione, disinfettare e applicare impacchi freddi|Premere energicamente e fasciare forte|Premere forte con acqua calda
+Primo soccorso: in caso di emorragia arteriosa si comprime:|A monte della ferita|Sulla ferita|A valle della ferita
+Primo soccorso: la distorsione di caviglia o ginocchio si tratta con:|Immobilizzazione e borsa di ghiaccio|Massaggi energici|Camminare a piedi scalzi
+Primo soccorso: il trasporto in auto di un infortunato avviene:|Possibilmente sdraiato, senza bruschi movimenti|Seduto immobilizzato|Comunque, ma velocemente
+Primo soccorso: la lipotimia è:|Una fugace perdita di coscienza|Un improvviso arresto cardiaco|Una prolungata perdita di coscienza
+Primo soccorso: in caso di amputazione:|Fasciare la ferita, lavare la parte e avvolgerla in panno con ghiaccio, ospedale|Avvolgerla in panno caldo|Riattaccarla alla meglio
+Primo soccorso: se una freccia resta inserita nella ferita:|Medicare e fasciare lasciandola dov’è, ospedale|Estrarla subito|Estrarla e tamponare
+La leptospirosi si contrae con una ferita a contatto con:|Acqua stagnante|Metalli arrugginiti|Terriccio
+In caso di punture di zecca può manifestarsi:|La malattia di Lyme|La malattia di Legionari|La malattia da Campilobacter
+Chi abbatte selvaggina migratoria in un’azienda faunistico-venatoria deve segnarla sul tesserino?|Sì|No|Sì, ma solo la beccaccia
+Da chi può essere autorizzata una gara cinofila nelle zone di ripopolamento e cattura?|Dall’associazione che stipula la convenzione, sentito il CTFVR|Dalla Regione|Dall’ISPRA
+Cosa deve fare chi vuole cacciare da appostamento fisso con richiami vivi?|Effettuare l’opzione per la forma di caccia in via esclusiva|Avere richiami autorizzati dalla Provincia|Avere l’autorizzazione del vicino
+Chi provvede al controllo delle specie che, moltiplicandosi, danneggiano le colture?|La Regione|La Questura|Il Sindaco
+Chi adotta il provvedimento di istituzione di zone per l’addestramento dei cani?|L’Ente pubblico individuato dalla normativa regionale|L’ATC|Il Comune
+Per allevare fauna selvatica occorre l’autorizzazione?|Sì, della Regione|No, basta comunicarlo alla Questura|Sì, dell’ATC
+Cosa si intende per Carta regionale delle vocazioni faunistiche?|Delimitazione dei territori con condizioni ambientali idonee alla riproduzione naturale delle specie|Carta della presenza dei tipi di selvaggina|Carta delle località dove cacciare certe specie
+Da quanti anni deve avere la licenza chi accompagna un cacciatore alla prima licenza?|Tre anni|Due anni|Cinque anni
+A quale controllo va sottoposta la selvaggina prima del ripopolamento?|Controllo veterinario che certifichi l’assenza di malattie|Controllo delle guardie venatorie|Controllo delle associazioni zoofile
+Il calendario venatorio rispetto alle specie cacciabili (L. 157/92) può:|Ridurne il numero|Ampliarne il numero|Solo mantenerle invariate
+Cosa si intende per caccia controllata?|Caccia soggetta a limitazione di capi, specie, tempi e luoghi|Caccia sotto il controllo degli agenti|Caccia nei fondi recintati
+È sempre consentito l’addestramento dei cani da caccia?|No, solo in determinati periodi|Sì, sempre|No, solo nei giorni di silenzio venatorio
+Le oasi di protezione che finalità perseguono?|Una finalità pubblica a favore dell’intera comunità|Privata a favore dei proprietari|Privata a favore dei naturalisti
+Terreni includibili coattivamente nelle aziende venatorie:|Massimo 10% della superficie dell’azienda|Minimo 10%|Dal 10 al 20%
+Cacciatore che vuole un appostamento fisso con strutture su fondo privato:|Deve avere il consenso scritto del proprietario e del conduttore|Non necessita di autorizzazione|Incorre in sanzione amministrativa
+Distanza tra due appostamenti temporanei in effettivo esercizio:|150 metri|50 metri|100 metri
+Nelle aziende faunistico-venatorie, a chi è consentita la caccia?|Solo agli autorizzati dal concessionario|Ai residenti nel Comune|Ai proprietari dei terreni
+A cosa serve il tesserino regionale?|A segnare i giorni di caccia e la selvaggina abbattuta|Come documento di riconoscimento|Per cacciare solo fuori Regione
+A chi appartiene la selvaggina abbattuta?|A colui che l’ha cacciata|A chi la trova|Al proprietario del cane che se ne impossessa per primo
+Differenza fra caccia d’attesa e da appostamento:|Nella caccia d’attesa si sfruttano elementi naturali, nell’appostamento si costruisce un nascondiglio|Nessuna differenza|D’attesa solo uccelli, da appostamento solo mammiferi
+Gli agenti con funzione di polizia giudiziaria cosa possono sequestrare?|Fucile, altri mezzi di caccia e selvaggina, escluso il cane e i richiami vivi autorizzati|Fucile e cane|Solo il fucile
+Periodo di caccia a beccaccino e colombaccio (L. 157/92):|Dalla terza domenica di settembre al 31 gennaio|Dal 18 agosto al 10 marzo|Dal 1° al 30 novembre
+Periodo di caccia alla cesena (L. 157/92):|Dalla terza domenica di settembre al 31 gennaio|Dal 18 agosto al 10 marzo|Dal 1° al 30 novembre
+Differenza fra oasi di protezione e parco nazionale:|In entrambi la selvaggina è protetta; il parco è più vasto|Nell’oasi si può cacciare, nel parco no|Nell’oasi solo uccelli, nel parco solo mammiferi
+A chi appartiene la fauna selvatica italiana?|Allo Stato, che la tutela nell’interesse della comunità nazionale e internazionale|È res nullius|Ai proprietari dei terreni
+Massimali per l’assicurazione RC verso terzi:|€ 387.342,67 per persone e € 129.144,22 per cose e animali|€ 25.822,84 per persone e € 7.746,85 per cose|€ 20.658,28 per persone e € 5.164,57 per cose
+Specie utilizzabili come richiami vivi:|Allodola, cesena, tordo sassello, tordo bottaccio, merlo, pavoncella, colombaccio|Quaglia, tortora dal collare, porciglione, cardellino|Civetta, barbagianni, upupa, germano reale
+Dopo quanti mesi dalla licenza si può cacciare da soli con arco o falco?|12 mesi|10 mesi|14 mesi
+Ambiente naturale del picchio rosso maggiore:|Boschi di latifoglie e conifere, parchi e giardini|Campagne cespugliate|Basse colline aride
+Ambiente naturale della tortora dal collare:|Parchi, giardini, pianure alberate, boschi cedui|Boschi di alta montagna|Grandi pianure cespugliate
+Ambiente naturale del rondone:|Città e villaggi con edifici anche diroccati, rocce e foreste|Boschi con radure in montagna|Boschi di alta montagna
+Ambiente naturale del picchio verde:|Boschi, campagne con alberi, giardini e parchi|Colline con boschi folti|Folti boschi di alta montagna
+Ambiente naturale del gufo di palude:|Canali, risaie, brughiere|Zone coltivate con piccoli boschi|Pianure coltivate e cespugliate
+Ambiente naturale dell’allocco:|Boschi, parchi, case di campagna, rovine|Boschi di alta montagna|Grotte e zone rocciose
+Elementi determinanti per la scelta di un habitat:|Clima, presenza di cibo, luogo dove nidificare|Acqua, erba per il nido, insetti|Clima, acqua, vermi
+Ambiente naturale del chiurlo:|Brughiere con muschio, torbiere e stagni, estuari melmosi e sabbiosi|Lagune con canneti|Laghi e valli salmastre
+Perché gli uccelli migrano?|Per condizioni più favorevoli per riprodursi e alimentarsi|Solo per riprodursi|Solo per alimentarsi
+Ambiente naturale del rigogolo:|Boschi di essenze miste, parchi, giardini, querceti, frutteti|Vaste pianure a pascolo|Pianure cespugliate assolate
+Ambiente naturale della taccola:|Ambienti antropizzati|Boschi cedui e frutteti|Zone umide e risaie
+In che periodo si può trovare il beccafico?|A fine estate ed in autunno|In inverno|Dalla primavera alla fine dell’estate
+Differenza fra coniglio selvatico e lepre:|Nella lepre orecchie e zampe posteriori sono più lunghe e il cranio più grosso|Il coniglio ha zampe più lunghe|Il coniglio ha pelo più chiaro e zampe anteriori più lunghe
+L’istrice è notturno o diurno? Di cosa si ciba?|Notturno; radici, bulbi e cortecce|Diurno; frutta|Crepuscolare; erbe
+Cos’è un quartiere di transito?|Tutti i territori sorvolati dagli uccelli durante la migrazione|Territorio di riproduzione|Territorio di svernamento
+Differenza somatica fra pernice sarda e pernice rossa:|Le striature alla base del collo, di colore diverso|Il colore delle zampe|Il colore del mantello
+Caratteristica del mantello del merlo dal collare:|Un lungo collare bianco alla base della gola|Testa e collo bianchi|Collo e dorso bianchi con striature grigie
+Ambiente naturale del cuculo:|Campagne alberate, foreste con radure, savane, canneti|Pianure incolte con sassaie|Campi coltivati a prato
+Il cuculo è migratore?|Sì|No|È stanziale nelle pianure
+Alimento principale della lontra:|Trote, anguille, gamberi, arvicole d’acqua|Vegetazione acquatica|Solo pesci e gamberi
+Lo stambecco in Italia dove è più numeroso?|Nelle Alpi, nel Parco del Gran Paradiso|Sugli Appennini, Gran Sasso|Alpi Orientali, Stelvio
+Ambiente naturale del fischione:|Piccole zone paludose ad acque basse|Laghi, fiumi, tundre|Zone costiere
+Ambiente naturale del mestolone:|Zone umide con acque basse dolci o salmastre, stagni, paludi|Acque profonde e salmastre|Acque profonde prive di vegetazione
+Ambiente naturale del topino:|Rive dei fiumi, cave di sabbia o ghiaia|Pianure boscate|Colline coltivate
+Ambiente naturale della cornacchia grigia:|Specie adattabile ai più diversi ambienti|Rocce di alta montagna|Pianure intensamente coltivate e paludi
+Ambiente naturale della martora:|Foreste miste o di conifere|Pianure aperte e valli salse|Prati di montagna
+Ambiente naturale della faina:|Boschi e colline vicino alle abitazioni|Solo basse colline coltivate|Solo pianure umide
+Perché alcune specie si dicono insettivore?|Perché si cibano prevalentemente di insetti|Perché sono divorate da mammiferi|Perché hanno ali come gli insetti
+Quando una specie è migratore a lungo raggio?|Quando percorre grandi distanze|Medie distanze|Brevi distanze
+Quando una specie è migratore a breve raggio o erratico?|Quando percorre brevi distanze|Grandi distanze|Medie distanze
+Quando una specie è migratore parziale?|Quando una parte del gruppo abbandona il territorio|Quando tutti lo abbandonano|Quando percorre grandi distanze
+Dove nidificano i picchi?|Nelle cavità di alberi|Sulle rocce|Nei prati di montagna
+Dove nidifica preferibilmente la civetta?|Nelle cavità di vecchi alberi o mura diroccate|Nei prati pascoli|Sulle chiome degli alberi
+Cos’è l’habitat?|L’ambiente in cui un organismo trova le condizioni adatte a vivere|Una zona di ripopolamento|Una zona di montagna dove vivono uccelli
+Qual è l’ordine dei fringillidi?|Passeriformi|Caradriformi|Lagomorfi
+Cosa sono la piega e la deviazione di un calcio?|Entità del disassamento del calcio dall’interasse delle canne, in millimetri|Inclinazione della parte terminale|Spessore del calcio rispetto all’astina
+Vantaggi dell’ottica rispetto a mirino e tacca di mira:|Visione ingrandita e reticolo sul piano focale del bersaglio|Nessuno in particolare|Solo visione ingrandita
+A cosa serve l’astina?|Ad assicurare stabilità alle canne|A migliore estetica|A diminuire il rinculo
+Come si verifica se il fucile è idoneo a sparare polvere senza fumo?|Esaminando i punzoni del banco di prova|Sparando diversi tipi di cartuccia|Sparando carica doppia
+Come funziona un semiautomatico a canna fissa?|Per sottrazione di gas o per funzionamento inerziale|Si ricarica spontaneamente|Canna e otturatore espellono il bossolo
+Nel fucile a canne rigate quali munizioni si impiegano?|Munizioni a palla|A pallini|Miste
+Procedendo in fila indiana come si tiene l’arma?|Con le canne verso l’alto ed in sicura|Con le canne verso il basso|Bilanciata
+Per quali armi è obbligatoria la punzonatura del B.N.P.?|Per tutte|Solo a canna liscia|Solo a canna rigata
+La palla Brenneke o quella della carabina 270 Winchester sono più efficaci sugli ungulati?|Quella della carabina a canna rigata|La Brenneke|Pari efficacia
+Come conservare le cartucce di calibri diversi?|Separate e nelle loro scatole originali|Tutte assieme in scatola metallica|Sfuse
+A cosa serve legare il piombo all’antimonio o rivestirlo di nichel o rame?|A ridurre le deformazioni e ottenere rosate compatte|A impedire ossidazione|A evitare contaminazioni ambientali
+Dove si rileva la granitura (peso della palla) per una carabina?|Sulla confezione|Sul fondello|Sul bossolo
+Dove è punzonato il calibro sulle armi a canna liscia?|Sui piani di culatta e di bascula|Solo sulle canne|Sulle cartelle laterali
+L’interno di una canna liscia si divide in:|Camera di scoppio, raccordo, anima, strozzatura|Camera, raccordo, anima, bindella, vivo di volata|Camera, raccordo, anima, sottomano|
+Cosa si intende per fucile calibro 20?|Canna la cui anima accoglie una sfera di piombo di un ventesimo di libbra|Diametro di venti millimetri|Diametro di duecento centesimi di pollice
+In un fucile a cani interni, quale elemento dà stabilità alle canne?|L’astina|La chiave di apertura|La bindella
+La lunghezza del calcio si misura:|Dal grilletto al fondo del calcio|Dalla punta dell’impugnatura al fondo|Dal grilletto alla metà del calcio
+Nel fucile cosa si intende per bascula?|La parte su cui si inseriscono le canne|La parte che poggia alla spalla|I punti di attacco della cinghia
+A cosa serve l’otturatore nei fucili automatici?|Caricamento automatico durante lo sparo ed estrazione della cartuccia|Ad aumentare la gittata|A rendere il fucile più consistente
+A cosa serve il mirino?|A perfezionare la mira|A migliorare la visibilità nei luoghi bui|A bilanciare il fucile
+Cosa si intende per portata utile di un fucile?|La distanza utile dei pallini per abbattere un selvatico|La distanza massima dei pallini|La capacità del serbatoio
+Quali fucili può usare il neo-cacciatore titolare della prima licenza?|Tutti i calibri consentiti dalle leggi vigenti|Solo canna liscia calibro 16, 20, 24, 28|Solo calibro 12 a munizione spezzata
+Carabina a canna rigata: calibro minimo per la caccia?|Non inferiore a 5,6 mm con bossolo a vuoto di altezza non inferiore a 40 mm|Solo per ungulati di grande taglia|Tutte vietate
+Fino a quale distanza è pericolosa una palla unica sparata da fucile a canna liscia?|200-500 metri|600-900 metri|1500 metri
+Categorie di fucili da caccia per tipo di canna:|Due: liscia e rigata|Tre: liscia, rigata e mista|Cinque
+Quale fenomeno con cartuccia a bossolo più lungo della camera di scoppio?|Scoppio della canna|Maggiore dispersione|Minor rinculo
+Velocità iniziale normale delle palle nei moderni fucili a canna rigata:|700-1000 metri al secondo|2000 m/s|330 m/s
+Cosa occorre per acquistare cartucce a palla?|Porto d’armi o nulla osta della Questura|Età di 25 anni|18 anni e autorizzazione del genitore
+Quanti fucili da caccia può detenere chi ha il porto d’armi?|Numero illimitato purché denunciati e custoditi|Fino a 5 semiautomatici e 3 rigati|Fino a 10
+In che modo si distingue un’arma clandestina?|Priva dei segni distintivi previsti dall’art. 11 L. 110/1975|Detenuta senza autorizzazione|Un’arma da guerra
+Un fucile a pompa è:|Un fucile a caricamento manuale|Automatico|A cani interni
+Il proprietario di un fondo può vietarvi la caccia?|Sì, se ha richiesto e ottenuto autorizzazione dalla Provincia e apposto tabelle|No, mai|Sì, solo per alcuni periodi
+In zona di ripopolamento e cattura è consentita la caccia da appostamento?|No|Sì|Solo se appostamenti autorizzati
+In un fondo sottratto alla gestione programmata della caccia l’attività venatoria:|È vietata a chiunque|Solo da appostamento fisso|È consentita secondo programmazione
+Cosa devono indicare i cartelli nei fondi chiusi?|Fondo chiuso divieto di caccia|Articolo 72 legge quadro|Divieto di caccia art. 33 T.U.
+Le uova, i nidi e i piccoli nati di selvaggina possono essere presi e detenuti?|Sì, solo per scopi scientifici|Sì, sempre|No
+Quando si possono prendere gli uccelli dal nido?|Solo per sottrarli a sicura distruzione o morte|Per farne richiami vivi|Solo quando sono idonei al volo
+A chi va inoltrata la denuncia di un’arma?|Al Commissariato di Polizia o alla stazione dei Carabinieri|All’ufficio provinciale|All’ufficio regionale
+Che funzione ha il grilletto in un fucile da caccia?|Premendolo si agisce sulla leva di arresto del cane percussore, che percuote la capsula|Agisce sulla molla della capsula|Agisce sulla croce del cane
+Per indicare una maggiore strozzatura quante stelle devono esserci?|Una stella|Due stelle|Quattro stelle
+Che cos’è la canna monobloc?|Canna costituita da un tubo innestato in culatta, in un manicotto o monoblocco|Canna in un unico blocco di acciaio|La canna unica
+Scopo principale della cromatura dei pallini:|Garantire una maggiore resistenza|Evitare l’ossidazione|Aumentare peso e diametro
+La strozzatura è contraddistinta in qualche modo?|Sì, in tutti i fucili a canna liscia|No|Sì, solo nei fucili a canna rigata
+In quale fucile vanno usate le munizioni a piombo spezzato?|Fucile a canne lisce|Fucile a canne rigate|Carabine a ripetizione
+In quale tipo di fucile si può trovare il selettore?|Nei fucili monogrillo a canne sovrapposte e parallele|Nei fucili a cani esterni|Nei fucili a canne lisce
+Quali ambienti hanno priorità negli interventi di tutela o ripristino?|Le zone umide|Le campagne coltivate|Le zone calanchive
+Può un agricoltore recintare il proprio fondo?|Sì|No, mai|Solo durante la stagione venatoria
+Chi deve programmare il ripristino degli habitat nei territori destinati all’esercizio venatorio?|L’ATC o l’Azienda faunistico-venatoria competente|I proprietari dei fondi|Le organizzazioni agricole
+Alcune specie che danneggiano gravemente l’agricoltura possono essere abbattute?|Sì, ma con le autorizzazioni del caso|Sì, liberamente|No
+Chi viene in possesso di uova o piccoli nati entro quante ore deve avvisare l’autorità?|Ventiquattro ore|Quarantotto ore|Trentasei ore
+Per contenere i danni alla selvaggina lo sfalcio meccanizzato di un prato dovrebbe:|Iniziare dal centro e svolgersi a velocità limitata|Avvenire a fine luglio|Iniziare da Est a velocità limitata
+Da chi deve essere attuata la difesa delle produzioni agricole dalla selvaggina?|Dall’ente pubblico o organismo venatorio competente per territorio|Dal proprietario|Dal cacciatore
+Il divieto di caccia sui rimboschimenti recenti mira a:|Salvaguardare le piantine da eventuali danni|Impedire l’asporto delle giovani piante|Evitare il disturbo alla nidificazione
+Per caccia di selezione si intende la caccia:|Finalizzata all’abbattimento di individui identificati per sesso e classe di età|A scopo di studio|A specie di particolare interesse scientifico
+Quando è concessa la cattura di selvaggina nei fondi chiusi?|Solo quando arreca danni alle colture|A scopo di studio da ornitologi|A specie di interesse scientifico
+Quando un campo di erba medica per semi è in attualità di coltivazione?|Dall’impianto al raccolto|Dopo la fioritura|Dopo il primo raccolto
+Le coltivazioni di fiori ed ortaggi a pieno campo sono interdette alla caccia?|Sì, perché colture in atto suscettibili di danno|No, vi può cacciare chiunque|Sì, solo oltre 3.000 mq
+Un prato irrigato artificialmente costituisce una:|Marcita|Maremma|Zona umida
+Territorio ricoperto da acque dolci stagnanti, poco profonde e vegetazione, è:|Una palude|Una laguna|Una marcita
+Perché gli uccelli rapaci risentono dell’inquinamento da insetticidi?|Stando all’apice della catena alimentare li accumulano nei grassi|Perché nidificano sul terreno|Perché non trovano prede
+Per equilibrio naturale si intende:|Un rapporto ottimale tra le specie di un territorio e l’ambiente|Pari consistenza di erbivori e carnivori|Equilibrato uso del territorio da parte dell’agricoltore
+Per zona umida s’intende:|Area caratterizzata da specchi d’acqua dolce, salmastra o salata|Area con più di 600 mm di pioggia annua|Zona con umidità relativa sempre sopra il 70%
+Quali istituzioni promuovono il ripristino dei biotopi?|La C.E., lo Stato, le Regioni e le Province|L’I.S.P.R.A.|Le associazioni ambientaliste e venatorie
+Nei frutteti, a raccolto compiuto, l’esercizio venatorio è consentito:|Sempre|Solo da appostamento temporaneo|Solo con il consenso del proprietario
+La Regione promuove tutela e ripristino dei biotopi al fine di:|Una efficace tutela della fauna|Una gestione programmata della caccia|Tutela delle attività agricole
+Quando si realizza il dissesto idrogeologico?|Quando le acque meteoriche scorrono provocando forte erosione|Quando il deflusso è regimentato|Quando la copertura vegetale è rada
+Cosa si definisce in genere per stoppie?|I residui colturali che permangono dopo la raccolta dei cereali|I residui delle coltivazioni|I residui dopo la falciatura delle leguminose
+Funzioni delle zone umide per la selvaggina cacciabile:|Favoriscono la sosta e la nidificazione degli uccelli|Riducono la dispersione della stanziale|Favoriscono la nidificazione dell’avifauna protetta
+L’attività venatoria è consentita purché:|Non contrasti con la conservazione della fauna e non arrechi danno alle produzioni agricole|Non arrechi danno alle produzioni agricole|Preservi le specie in via di estinzione
+Chi va consultato prima di approvare un piano di limitazione numerica di una specie dannosa?|L’I.S.P.R.A.|Il servizio provinciale|L’Università e il C.N.R.
+Chi approva gli interventi di controllo numerico di una specie dannosa alle coltivazioni?|La Regione, sentiti i pareri degli organismi di competenza|L’Università|L’I.S.P.R.A.
+La pianificazione faunistico-venatoria è:|Estesa a tutto il territorio agro-silvo-pastorale|Limitata agli ambiti protetti|Estesa a tutto il territorio nazionale
+Tutte le specie selvatiche sono essenziali all’equilibrio naturale?|Tutte indistintamente|Tutte, tranne quelle troppo numerose|Solo quelle non esotiche
+Cos’è la macchia mediterranea?|Associazione di alberi e arbusti tipica dalla pianura all’alta collina, vicino al mare|Tipica delle isole del Mediterraneo meridionale|Esclusiva di Sicilia, Sardegna ed Eolie
+Cosa s’intende per ciclo dell’acqua?|Circolazione delle masse d’acqua tra atmosfera, terre e mari per evaporazione e precipitazioni|Moto circolare delle acque nei mari|Circolazione sotterranea delle acque
+Quali uccelli predatori sono prevalentemente necrofagi?|Le cornacchie|Le gazze|Le poiane
+Il piano faunistico venatorio regionale ha validità:|Decennale, con revisione quinquennale|Annuale|Triennale
+Prima di adottare un piano di controllo numerico di una specie dannosa occorre:|Aver verificato l’inefficacia di metodi ecologici, previ censimenti|Ottenere il parere di uno zoologo|Aver riscontrato danni insopportabili
+Un metodo ecologico per contenere i danni delle lepri a un frutteto:|La recinzione del frutteto con materiale idoneo|Detonatori a gas liquido|Cannoncini e cani segugi
+Per proteggere la semina del mais da cornacchia e fagiano è consigliabile:|Aggiungere ai chicchi un prodotto repellente prima della semina|Irrigare abbondantemente|Sorvegliare i campi dopo l’alba
+Chi dovrebbe partecipare agli interventi di prevenzione dei danni delle lepri?|Le guardie dipendenti e volontarie|I cacciatori interessati allo sfruttamento|Gli organi direttivi degli ATC
+Una recinzione a difesa di un’area a cocomeri è efficace quando:|È correttamente montata e se ne attua una attenta manutenzione|È solo correttamente montata|Montata con la collaborazione dei cacciatori
+Cosa può provocare l’accesso di un cane in un appezzamento di soia pronta per il raccolto?|Apertura dei baccelli e perdita dei semi delle piante calpestate|Solo mancato raccolto delle piante|Imbrattamento fecale
+La fauna selvatica è tutelata dalle leggi italiane nell’interesse:|Di tutti i cittadini|Dei cacciatori|Degli agricoltori
+Le discariche incontrollate di rifiuti favoriscono le specie:|Più adattabili, compromettendo l’equilibrio faunistico|Utili all’uomo|Dannose solo per l’uomo
+La corretta applicazione delle leggi su cani e gatti contribuisce alla gestione faunistica?|Vi contribuisce in modo particolare|Non vi contribuisce|Qualche volta
+Un fondo chiuso può essere delimitato da un corso d’acqua perenne se, oltre a 1,5 m di profondità, è largo almeno:|3 metri|2 metri|1,5 metri
+Un fondo chiuso delimitato da un corso d’acqua largo 3 m deve essere anche profondo:|Almeno un metro e mezzo|Almeno 1 metro|Almeno 1,20 m
+Proprietario di un fondo può chiedere il divieto di caccia quando:|Sia documentato il danno e svolga attività di rilevante interesse economico|Sia personalmente contrario alla caccia|Sia provato che la caccia accede alle coltivazioni
+La costituzione e il mantenimento di appostamenti fissi richiede:|L’autorizzazione della Provincia, previo consenso del proprietario|Autorizzazione dell’ATC e consenso del proprietario|Autorizzazione e consenso del proprietario
+Cos’è lo smog?|Una conseguenza dell’inquinamento atmosferico|Un insetticida|Un abito da sera
+Quando sono in attualità di coltivazione le colture cerealicole?|Dalla semina al raccolto|Al momento della semina|Al momento del raccolto
+A cosa sono destinate le oasi di protezione?|Al rifugio e alla riproduzione della selvaggina|Alla caccia di appostamento fisso|Alla cattura di stanziale
+Chi sono gli agenti preposti alla sorveglianza del patrimonio boschivo?|Le guardie forestali|Le guardie zoofile|Le guardie volontarie venatorie
+Che tipo di prato è l’erba medica?|Un prato artificiale|Un prato naturale|Una brughiera
+Quale pianta useresti col consenso del proprietario per costruire un capanno?|Le felci|Le ortiche|Le piante di alto fusto
+Quando è in attualità di coltivazione l’orto?|Sempre|Mai|Quando matura i prodotti
+In un bacino idrografico una ricca vegetazione cosa assicura?|Regola l’assorbimento delle acque piovane|Provoca le piene|Causa la siccità
+Cosa produce la marcita?|Erba|Frumento|Avena
+A che serve l’inanellamento degli uccelli?|A studiare il comportamento degli uccelli migratori|A catturare uccelli vivi|Ad ingabbiarli per farli cantare
+Qual è il compito del cane da caccia?|Seguire la pista e spingere la preda alla fuga o al frullo|Addentare la preda|Avventurarsi sulla preda
+Se devi costruire un appostamento temporaneo cosa fai?|Recuperi arbusti già tagliati|Prelevi rami da un altro appostamento|Tagli piante vive
+Gli agricoltori ed i cacciatori quali interessi hanno in comune?|La conservazione dell’ambiente|Le coltivazioni|La selvaggina
+Cosa si intende per agricoltura biologica?|Metodo che non usa prodotti chimici di sintesi per la concimazione|Metodo con l’aiuto dei biologi|Metodo che ricorre agli anticrittogamici
+Quale coltura è preferita come pastura dal fagiano?|Il granturco|Il trifoglio|La barbabietola
+Come sono considerate le coltivazioni floreali ai fini venatori?|Terreni in attualità di coltivazione|Fondi chiusi|Oasi di protezione
+In un’azienda agricola biologica è:|Proibito l’allevamento in gabbie di pollame|Vietato allevare più di 50 capi per ettaro|Consentita la fecondazione artificiale
+La macchia bassa è formata:|Da piante che non superano i due metri|Da piante da rimboschimento|Da corbezzoli e ginepri
+La macchia alta è formata:|Da arbusti che non superano i quattro metri|Da alberi d’alto fusto|Da lentisco, erica e mirto
+Mal di montagna (ipobaropatia): comportamento?|Allontanare immediatamente il soggetto dall’altezza critica e farlo riposare|Farlo passeggiare con respiri profondi|Non allontanarlo e dare ossigeno
+Il laccio emostatico è posto correttamente quando:|È stretto fino a impedire la fuoriuscita di sangue|È a pochi cm dalla ferita|È a circa 20 cm dalla ferita
+Trauma chiuso dell’addome: comportamento?|Far bere abbondante soluzione polisalina, subito ricovero|Far camminare il soggetto|Applicare borsa d’acqua calda
+Il colpo di calore si verifica:|Per permanenze in ambienti caldi, umidi e poco ventilati|Per esposizioni prolungate al sole|Per contatto con fonti di calore
+Quale sintomo non è presente nel colpo di sole?|Abbassamento della temperatura corporea|Cefalea e vertigini|Sudorazione profusa
+Una persona colpita da infarto:|Non necessariamente è in arresto cardiaco|Va sempre incontro ad arresto cardiaco|È sempre in arresto se la temperatura è elevata
+Come si curano le distorsioni lievi?|Riposo dell’articolazione, impacchi freddi e fasciatura compressiva|Gessatura di 15 giorni|Massaggi continuati e acqua tiepida
+Su una ferita disinfettata e pulita applicheremo:|Compressa sterile|Cotone idrofilo|Fascia di garza elasticizzata
+In caso di grave contusione addominale dobbiamo:|Ospedalizzare al più presto|Mettere una borsa d’acqua calda|Somministrare analgesici
+In caso di ustione di secondo grado con bolle dobbiamo:|Non toccarle|Forarle|Tagliarle e asportarle
+In caso di frattura degli arti:|Immobilizzare con qualsiasi mezzo e trasportare in ospedale|Non immobilizzare|Far camminare con un bastone
+In caso di frattura esposta, dopo la medicazione, è utile immobilizzare?|Sì|No|Solo se c’è emorragia
+In caso di contatto dell’occhio con sostanze chimiche:|Lavare abbondantemente con acqua e ospedalizzare|Instillare collirio|Bendare e ospedalizzare
+In caso di shock:|Tenere il soggetto sdraiato, liberare la bocca dal muco, ospedale|Tenerlo in piedi|Tenerlo seduto
+In caso di avvelenamento da inalazione:|Portare all’aperto, respirazione bocca a bocca, ospedale|Indurre vomito|Far tossire e dare liquidi
+Come si curano le punture d’insetti?|Se presente si estrae il pungiglione, si disinfetta, pomata antistaminica|Si preme con una moneta|Si fa un taglio nella zona
+In caso di avvelenamento da ingestione di cibi:|Far vomitare e somministrare soluzioni polisaline, ospedale|Far rimanere immobile senza bere|Far vomitare e dare alcolici
+In caso di ferita da punta o taglio della mano:|Pulire accuratamente la ferita e immobilizzare con una fasciatura|Applicare erba asciutta|Far muovere la mano
+In caso di morso di vipera è consigliabile:|Tranquillizzare il paziente, farlo distendere e coprirlo|Farlo muovere e applicare ghiaccio|Applicare ghiaccio intorno al morso
+Come si distingue una emorragia arteriosa da una venosa?|Nell’arteriosa la velocità di uscita è maggiore e a volte ritmica|Il sangue è più rosso nella venosa|Il sangue è più scuro nell’arteriosa
+In caso di corpo estraneo in un occhio:|Estroflettere la palpebra e asportare con un batuffolo di cotone bagnato|Con punta di fazzoletto rigido|Sciacquando con acqua calda
+In caso di folgorazione:|Allontanare entro 5 minuti il soggetto dal conduttore, respirazione e massaggio|Allontanarlo entro 10 minuti e riposo|Farlo riposare 15 minuti
+Una malattia da ustione non trattata subito può causare:|La morte per grave shock ipovolemico|Un danno permanente senza pericolo di vita|Nulla
+In caso di forte trauma contusivo al bulbo dell’occhio:|Inviare subito in ospedale per scongiurare un distacco di retina|Applicare ghiaccio|Gocce antistaminiche e benda
+In caso di lussazione della clavicola:|Immobilizzare e tenere al caldo il soggetto|Mettere a posto l’osso ruotando la spalla|Borsa di ghiaccio e ospedale
+In caso di trauma nasale:|Borsa di ghiaccio e Pronto Soccorso per scongiurare una frattura|Solo ghiaccio|Pomata e tampone nel naso
+In caso di puntura di calabrone:|Borsa di ghiaccio e ospedale per evitare shock allergico|Pomata e antibiotico|Soluzione al bicarbonato e fasciatura stretta
+In caso di contatto dell’occhio con irritanti non identificati:|Lavare con soluzione fisiologica sterile e inviare al controllo medico|Gocce vasocostrittrici|Acqua di rubinetto e cortisonico
+In caso di prurito diffuso a rapida insorgenza bisogna pensare a:|Un’eventuale allergia da agenti esterni|Infezione della pelle|Intossicazione da fumo
+In caso di lussazione traumatica di spalla bisogna:|Immobilizzare l’arto e ospedalizzare entro 6 ore|Tentare di ridurla stirando l’arto|Ospedalizzare entro 12 ore
+In caso di lesione della colonna dorso-lombare:|Tenere il soggetto adagiato su un tavolo rigido, ospedale|Con capo ipresteso|Seduto con testa immobile
+In caso di trauma contusivo del testicolo e dello scroto:|Borsa di ghiaccio ed antinfiammatori|Borsa d’acqua calda|Pomata lenitiva e vasodilatatori
+Il nuovo protocollo da morsi di serpenti prevede:|Bendaggio compressivo a livello della morsicatura, sedare e immobilizzare|Laccio emostatico e siero|Laccio emostatico e morfina
+La sincope da calore è caratterizzata da:|Cefalea, vertigini, nausea, perdita di coscienza|Sete intensa e cute asciutta|Secchezza della cute e ipertensione
+L’esaurimento di calore da deplezione idrica è caratterizzato da:|Secchezza delle fauci, sete intensa, iperventilazione, ipertermia|Secchezza, ipoventilazione, vertigini|Secchezza, cute sudata, ipoventilazione
+L’assideramento nel I° e II° stadio è caratterizzato da:|Poliuria, tachicardia, sonnolenza, riduzione di udito e vista|Oliguria, bradicardia, coma|Allucinazioni e irritabilità
+L’assideramento nel III° stadio è caratterizzato da:|Torpore fino al coma, allucinazioni, convulsioni e morte|Pallore, paralisi, morte|Tachicardia e paralisi
+In caso di ferita da pallini da caccia:|Detergere i forami, applicare garza sterile e trasportare in ospedale|Applicare erba asciutta comprimendo|Solo sciacquare con acqua
+Il dolore più tipico dell’infarto cardiaco è:|Al centro inferiore del torace|A sinistra sul cuore|Tra le scapole
+In caso di lussazione/trauma da schiacciamento della mano ci si preoccupa se:|La mano appare pallida, edematosa e molto dolente|È rossa con formicolii|Ha colorito normale e intorpidita
+I segni di una sospetta frattura costale sono:|Intenso dolore localizzato che si accentua con gli atti respiratori|Lieve dolore non accentuato|Assenza di dolore
+In caso di orticaria da contatto di derivati animali:|Somministrare antistaminici e cortisonici|Antibiotici e cortisonici|Antistaminici e antibiotici
+Edema polmonare da grande altitudine: comportamento?|Trasportare il soggetto sotto i 1500 metri e chiedere un medico|Tra 2500 e 2000 metri|Tra 2000 e 1500 metri
+Che compiti hanno gli A.T.C. (Ambiti Territoriali di Caccia)?|Gestione faunistica e organizzazione della caccia nel rispetto del territorio|Pianificazione faunistico-venatoria|Coordinano tutta la vigilanza volontaria
+Quali sono gli appostamenti considerati fissi ai fini dell’opzione in via esclusiva?|Quelli realizzati con strutture fisse che comportano modifica delle condizioni del luogo|Appostamenti senza richiami vivi|Appostamenti per i colombacci
+Chi rilascia la licenza di porto di fucile?|L’autorità di pubblica sicurezza|La Regione|La Provincia
+Ambiente naturale del verdone:|Campagne alberate, boschi, boschetti, giardini, frutteti, parchi|Campagne coltivate a pascolo e siepi|Zone sassose e rocciose, torrenti
+Quando una specie è detta migratore a medio raggio?|Quando percorre medie distanze|Grandi distanze|Brevi distanze
+Cosa sono gli anticrittogamici e gli insetticidi?|Sostanze solitamente dannose alla selvaggina|Utili contro le epidemie della selvaggina|Usate per vaccinare il cane da caccia
+In caso di trauma da avulsione della mano:|Rapido tamponamento con compressione locale e laccio emostatico per un periodo limitato|Laccio emostatico per un periodo prolungato|Tenere il polso piegato
+La sete intensa può essere sintomo di:|Colpo di calore|Colpo di sole|Assideramento
+In caso di sospetta ingestione di cibi velenosi:|Provocare vomito solo se è trascorso poco tempo|Provocare vomito comunque|Somministrare abbondante latte
+Nel classico svenimento (lipotimia) poniamo il soggetto:|Sdraiato a gambe sollevate|Seduto|Sdraiato a gambe aperte
+Per evitare il colpo di sole è meglio proteggere dai raggi:|La nuca|La fronte|Gli occhi
+La distorsione è:|L’insieme delle lesioni della capsula e dei legamenti di un’articolazione|La permanente fuoriuscita di un capo articolare|Un allungamento eccessivo di un muscolo
+È più grave una ustione:|Di primo grado su tutto il corpo|Di terzo grado localizzata|Di secondo grado al torace
+Emorragia dall’orecchio o dal naso dopo grave trauma cranico:|Lasciare fuoriuscire il sangue|Tamponare|Pulire e disinfettare
+Che sintomi dà il morso di vipera?|Immediato intenso dolore locale|Svenimento dopo 15 minuti|Delirio dopo 1 ora
+In caso di violento trauma dell’addome bisogna pensare a rottura di milza:|Sempre, anche in assenza del dolore tipico in ipocondrio sinistro|Solo se compare violento dolore su tutto l’addome|Solo se c’è nausea
+Ferita profonda da arma da fuoco alla coscia con emorragia arteriosa:|Comprimere fortemente a monte della ferita, tenere al caldo, ospedale|Comprimere l’inguine dallo stesso lato|Posizionare un laccio emostatico
+Violento dolore sul calcagno durante uno sforzo:|Ospedalizzare per sospetta rottura del tendine d’Achille|Immobilizzare e riposo|Ghiaccio e benda
+In caso di distorsione del ginocchio è opportuno:|Immobilizzare l’articolazione e applicare borsa di ghiaccio|Far camminare il soggetto|Crema riscaldante e massaggio
+Ferita con proiettile ritenuto, complicanze più frequenti:|Infezione ed emorragia|Tessuto cicatriziale|Lesioni di muscolo e nervi
+Penetrazione di un insetto nel naso:|Dilatare il vestibolo nasale con speculo e gocce decongestionanti|Getto di acqua sterile|Soffiare con forza il naso
+Edema cerebrale da altitudini elevate si verifica:|Nelle ascensioni a quote fra 4000 e 4700 metri|Fra 1500 e 2700 metri|Fra 2700 e 3900 metri
+Edema polmonare da altitudini elevate si verifica:|Nelle ascensioni a quote fra 2700 e 3700 metri|Fra 1000 e 1500 metri|Fra 1500 e 2700 metri
+Complicazioni più gravi dell’intossicazione acuta da alcool etilico:|Edema polmonare acuto, traumi, ipertensione endocranica|Edema laringeo, delirio, vertigini|Edema viscerale e shock`;
+const Q=RAW.split("\n").map(l=>{const p=l.split("|");return{q:p[0],a:p[1],w:[p[2],p[3]]}});
+const $=id=>document.getElementById(id);
+let st={t:0,c:0,s:0,b:0},bag=[],cur=null,done=false;
+try{const v=localStorage.getItem("quizcaccia");if(v)st=Object.assign(st,JSON.parse(v))}catch(e){}
+const save=()=>{try{localStorage.setItem("quizcaccia",JSON.stringify(st))}catch(e){}};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function render(){$("pb").style.width=st.t?Math.round(st.c/st.t*100)+"%":"0%";$("sT").textContent=st.t;$("sP").textContent=st.t?Math.round(st.c/st.t*100)+"%":"0%";$("sS").textContent=st.s;$("sB").textContent=st.b;hUpd();$("info").textContent=Q.length+" domande nel database · ripetizione infinita"}
+function next(){
+  if(!bag.length){bag=shuf(mode==="err"&&(st.m||[]).length?st.m.slice():Q.map((_,i)=>i));if(cur!==null&&bag[0]===cur)bag.push(bag.shift())}
+  const i=bag.shift();cur=i;done=false;const d=Q[i];
+  $("q").textContent=d.q;$("nx").hidden=true;$("opts").innerHTML="";
+  shuf([{t:d.a,ok:1},{t:d.w[0]},{t:d.w[1]}]).forEach((o,k)=>{
+    const b=document.createElement("button");b.className="opt";b.innerHTML="<i>"+"ABC"[k]+"</i><span></span>";b.lastChild.textContent=o.t;b.dataset.t=o.t;b.onclick=()=>answer(b,o.ok);$("opts").appendChild(b)});
+}
+function answer(btn,ok){
+  if(done)return;done=true;st.t++;
+  if(ok){st.m=(st.m||[]).filter(x=>x!==cur);st.c++;st.s++;if(st.s>st.b)st.b=st.s}else{st.s=0;st.m=st.m||[];if(!st.m.includes(cur))st.m.push(cur);bag.splice(Math.min(bag.length,4+Math.floor(Math.random()*6)),0,cur)}
+  [...$("opts").children].forEach(b=>{b.disabled=true;if(b.dataset.t===Q[cur].a)b.classList.add("ok")});
+  if(!ok)btn.classList.add("ko");
+  $("nx").hidden=false;$("nx").focus();save();render();
+}
+$("nx").onclick=next;
+$("rs").onclick=()=>{if($("rs").dataset.c){st={t:0,c:0,s:0,b:0};save();render();$("rs").textContent="Azzera statistiche";delete $("rs").dataset.c}else{$("rs").dataset.c=1;$("rs").textContent="Tocca di nuovo per confermare"}};
+var mode="all";
+function hUpd(){const p=st.t?Math.round(st.c/st.t*100):0;$("hP").textContent=p+"%";$("hr").style.setProperty("--p",p);$("hS").textContent=st.t;$("hB").textContent=st.b;$("hQ").textContent=Q.length;const n=(st.m||[]).length;$("go2").textContent=n?"Ripassa i miei errori ("+n+")":"Nessun errore da ripassare";$("go2").disabled=!n}
+function go(m){mode=m;bag=[];$("home").hidden=true;$("app").hidden=false;next();window.scrollTo(0,0)}
+$("go1").onclick=()=>go("all");$("go2").onclick=()=>go("err");
+$("bk").onclick=()=>{$("app").hidden=true;$("home").hidden=false;hUpd();window.scrollTo(0,0)};
+render();hUpd();
+</script></body></html>
